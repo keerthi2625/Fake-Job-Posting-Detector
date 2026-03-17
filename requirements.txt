@@ -1,0 +1,19 @@
+# ──────────────────────────────────────────────────────
+#  Fake Job Detector — Python Dependencies
+# ──────────────────────────────────────────────────────
+
+# Web framework
+fastapi==0.110.0
+uvicorn[standard]==0.29.0
+
+# Deep Learning
+tensorflow==2.15.0
+
+# Data processing
+numpy==1.26.4
+pandas==2.2.1
+scikit-learn==1.4.1.post1
+
+# Utilities
+pydantic==2.6.4
+python-multipart==0.0.9

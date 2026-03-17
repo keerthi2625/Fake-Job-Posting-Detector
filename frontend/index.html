@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake Job Detector — BiLSTM Powered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ── Animated background grid ── -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <!-- ── Header ── -->
+  <header class="site-header">
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">JobShield<em>AI</em></span>
+    </div>
+    <div class="header-badge">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <p class="hero-eyebrow">Powered by Bidirectional LSTM</p>
+    <h1 class="hero-title">
+      Detect Fake<br />
+      <span class="accent">Job Postings</span><br />
+      Instantly.
+    </h1>
+    <p class="hero-sub">
+      Paste any job listing below. Our deep-learning model analyzes the text,
+      flags suspicious patterns, and returns a real-time fraud probability score.
+    </p>
+  </section>
+
+  <!-- ── Main Form ── -->
+  <main class="main-container">
+    <div class="card form-card">
+      <div class="card-header">
+        <span class="card-number">01</span>
+        <h2>Enter Job Details</h2>
+        <p>Fill in as many fields as possible for the most accurate prediction.</p>
+      </div>
+
+      <div class="form-grid">
+
+        <!-- Row 1 -->
+        <div class="field-group">
+          <label for="title">Job Title</label>
+          <input type="text" id="title" placeholder="e.g. Senior Software Engineer" />
+        </div>
+
+        <div class="field-group">
+          <label for="location">Location</label>
+          <input type="text" id="location" placeholder="e.g. New York, NY, USA" />
+        </div>
+
+        <!-- Row 2 -->
+        <div class="field-group">
+          <label for="industry">Industry</label>
+          <input type="text" id="industry" placeholder="e.g. Information Technology" />
+        </div>
+
+        <div class="field-group">
+          <label for="salary_range">Salary Range</label>
+          <input type="text" id="salary_range" placeholder="e.g. $80,000 – $100,000" />
+        </div>
+
+        <!-- Full-width textareas -->
+        <div class="field-group full-width">
+          <label for="company_profile">Company Profile</label>
+          <textarea id="company_profile" rows="3" placeholder="Brief description of the company…"></textarea>
+        </div>
+
+        <div class="field-group full-width">
+          <label for="description">
+            Job Description <span class="required">*</span>
+          </label>
+          <textarea id="description" rows="5" placeholder="Paste the full job description here…"></textarea>
+        </div>
+
+        <div class="field-group full-width">
+          <label for="requirements">Requirements</label>
+          <textarea id="requirements" rows="3" placeholder="Required skills, qualifications, experience…"></textarea>
+        </div>
+
+        <div class="field-group full-width">
+          <label for="benefits">Benefits</label>
+          <textarea id="benefits" rows="2" placeholder="Health insurance, remote work, equity…"></textarea>
+        </div>
+
+      </div><!-- /form-grid -->
+
+      <!-- Quick-fill demo buttons -->
+      <div class="demo-row">
+        <span class="demo-label">Try a demo:</span>
+        <button class="demo-btn" id="demoReal">✅ Real Job Sample</button>
+        <button class="demo-btn" id="demoFake">⚠️ Fake Job Sample</button>
+        <button class="demo-btn clear-btn" id="clearBtn">✕ Clear</button>
+      </div>
+
+      <button class="analyze-btn" id="analyzeBtn">
+        <span class="btn-text">Analyze Job Posting</span>
+        <span class="btn-arrow">→</span>
+      </button>
+
+    </div><!-- /form-card -->
+
+    <!-- ── Result Panel ── -->
+    <div class="card result-card hidden" id="resultCard">
+      <div class="card-header">
+        <span class="card-number">02</span>
+        <h2>Analysis Result</h2>
+      </div>
+
+      <div class="result-body">
+
+        <!-- Big verdict badge -->
+        <div class="verdict-badge" id="verdictBadge">
+          <span class="verdict-icon" id="verdictIcon"></span>
+          <span class="verdict-label" id="verdictLabel"></span>
+        </div>
+
+        <!-- Probability meter -->
+        <div class="meter-section">
+          <div class="meter-labels">
+            <span>REAL</span>
+            <span id="probPercent"></span>
+            <span>FAKE</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="meterFill"></div>
+            <div class="meter-thumb" id="meterThumb"></div>
+          </div>
+          <p class="meter-caption" id="meterCaption"></p>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stats-row">
+          <div class="stat-box">
+            <span class="stat-value" id="statProb">—</span>
+            <span class="stat-label">Fraud Probability</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statConf">—</span>
+            <span class="stat-label">Model Confidence</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value">BiLSTM</span>
+            <span class="stat-label">Model Architecture</span>
+          </div>
+        </div>
+
+        <!-- Message -->
+        <div class="verdict-message" id="verdictMessage"></div>
+
+        <!-- Tips (shown only for fake) -->
+        <div class="tips-box hidden" id="tipsBox">
+          <h3>🛡 Safety Tips</h3>
+          <ul>
+            <li>Never pay to apply for a job or for training materials.</li>
+            <li>Verify the company exists on official websites and LinkedIn.</li>
+            <li>Do not share your SSN, bank details, or ID documents upfront.</li>
+            <li>Be wary of vague job descriptions or unrealistic salaries.</li>
+            <li>Report suspicious postings to the job platform.</li>
+          </ul>
+        </div>
+
+        <button class="analyze-btn secondary" id="resetBtn">← Analyze Another</button>
+      </div>
+    </div>
+
+    <!-- ── Loading overlay ── -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+      <div class="loader">
+        <div class="loader-ring"></div>
+        <p>Analyzing with BiLSTM…</p>
+      </div>
+    </div>
+
+  </main><!-- /main-container -->
+
+  <!-- ── How it works ── -->
+  <section class="how-section">
+    <h2>How It Works</h2>
+    <div class="steps-grid">
+      <div class="step">
+        <span class="step-num">01</span>
+        <h3>Text Extraction</h3>
+        <p>All job posting fields are combined and cleaned — HTML tags, punctuation, and stopwords removed.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">02</span>
+        <h3>Tokenization</h3>
+        <p>Words are mapped to integer IDs using a 20,000-token vocabulary built from the training corpus.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">03</span>
+        <h3>Embedding + BiLSTM</h3>
+        <p>An embedding layer converts tokens to dense vectors. Two Bidirectional LSTM layers capture context in both directions.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">04</span>
+        <h3>Sigmoid Output</h3>
+        <p>A final sigmoid neuron outputs a fraud probability. Scores above 0.5 are classified as FAKE.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="site-footer">
+    <p>JobShieldAI — Based on <em>"Detecting Fake Job Postings Using Bidirectional LSTM"</em></p>
+    <p class="footer-note">Model trained on the Kaggle Real/Fake Job Posting dataset · 98.71% accuracy · 0.91 AUC</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
